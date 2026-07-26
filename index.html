@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro Cripto — Manuel Hormeño Blanco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14171C;
+    --bg-elevated:#1B1F27;
+    --bg-card:#1E232C;
+    --text:#ECE7DA;
+    --text-dim:#8B8F98;
+    --text-faint:#5B6068;
+    --gold:#C9A227;
+    --gold-dim:#8A711E;
+    --teal:#5B9AA0;
+    --red:#C1443C;
+    --green:#7A9B6E;
+    --border:#2A2F38;
+    --border-light:#333944;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px;}
+
+  .byline{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);
+    margin-top:4px;letter-spacing:.02em;
+  }
+  .byline b{color:var(--gold);font-weight:600;}
+
+  .storage-badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-faint);
+    margin:6px 0;letter-spacing:.03em;
+  }
+  .storage-badge .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;}
+  .storage-badge.claude .dot{background:var(--teal);}
+  .storage-badge.local .dot{background:var(--gold);}
+
+  .footer-seal{
+    margin-top:40px;padding-top:20px;border-top:2px solid var(--gold-dim);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  }
+  .footer-seal .fs-left{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-faint);}
+  .footer-seal .fs-left b{color:var(--gold);}
+  .footer-seal .fs-right{font-family:'Fraunces',serif;font-size:12px;color:var(--text-faint);font-style:italic;}
+
+  /* Masthead */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:2px solid var(--gold-dim);
+    padding-bottom:16px;margin-bottom:28px;flex-wrap:wrap;gap:12px;
+  }
+  .masthead-title{display:flex;flex-direction:column;gap:2px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    color:var(--gold);text-transform:uppercase;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;font-size:32px;margin:0;
+    letter-spacing:-.01em;
+  }
+  .masthead-meta{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .masthead-meta button{
+    margin-top:8px;background:var(--bg-elevated);border:1px solid var(--border-light);
+    color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;
+    padding:6px 12px;border-radius:3px;cursor:pointer;letter-spacing:.05em;
+  }
+  .masthead-meta button:hover{border-color:var(--gold-dim);color:var(--gold);}
+  .masthead-meta button:disabled{opacity:.5;cursor:wait;}
+
+  /* Disclaimer strip */
+  .notice{
+    font-size:12px;color:var(--text-dim);background:var(--bg-elevated);
+    border-left:3px solid var(--gold-dim);padding:10px 14px;border-radius:2px;
+    margin-bottom:28px;line-height:1.5;
+  }
+  .notice b{color:var(--text);}
+
+  /* KPI grid */
+  .section-label{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+    color:var(--text-faint);text-transform:uppercase;margin:0 0 12px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .kpi-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:14px;margin-bottom:36px;
+  }
+  .kpi-card{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:6px;
+    padding:18px 18px 16px;position:relative;overflow:hidden;
+  }
+  .kpi-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+  .kpi-symbol{font-family:'Fraunces',serif;font-weight:600;font-size:20px;}
+  .kpi-name{font-size:11px;color:var(--text-dim);margin-left:6px;}
+  .kpi-price{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:500;margin-bottom:4px;}
+  .kpi-change{font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .kpi-change.up{color:var(--green);}
+  .kpi-change.down{color:var(--red);}
+  .kpi-divider{height:1px;background:var(--border);margin:12px 0;}
+  .kpi-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:6px;}
+  .kpi-row span:last-child{font-family:'IBM Plex Mono',monospace;color:var(--text);}
+
+  .state-badge{
+    display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.04em;padding:5px 10px;border-radius:20px;
+    margin-top:10px;border:1px solid;
+  }
+  .state-badge.neutral{color:var(--text-dim);border-color:var(--border-light);background:rgba(255,255,255,.02);}
+  .state-badge.watch{color:var(--gold);border-color:var(--gold-dim);background:rgba(201,162,39,.08);}
+  .state-badge.oversold{color:var(--teal);border-color:var(--teal);background:rgba(91,154,160,.1);}
+  .state-badge.overbought{color:var(--red);border-color:var(--red);background:rgba(193,68,60,.1);}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  .seal{
+    position:absolute;top:14px;right:14px;width:44px;height:44px;
+    border:1.5px solid var(--border-light);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:8px;color:var(--text-faint);
+    text-align:center;line-height:1.1;opacity:.6;
+  }
+
+  /* Operational panel — hero */
+  .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px;}
+  .op-card{
+    background:linear-gradient(160deg,var(--bg-card),var(--bg-elevated));
+    border:1px solid var(--border-light);border-radius:8px;padding:20px 22px 16px;
+  }
+  .op-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .op-title{font-family:'Fraunces',serif;font-weight:600;font-size:16px;}
+  .op-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.06em;color:var(--gold);
+    border:1px solid var(--gold-dim);padding:2px 8px;border-radius:20px;text-transform:uppercase;
+  }
+  .op-main{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;}
+  .op-value{font-family:'IBM Plex Mono',monospace;font-size:38px;font-weight:600;line-height:1;}
+  .op-trend{font-family:'IBM Plex Mono',monospace;font-size:14px;}
+  .op-trend.up{color:var(--green);}
+  .op-trend.down{color:var(--red);}
+  .op-trend.flat{color:var(--text-faint);}
+  .sparkline{width:100%;height:44px;display:block;margin-bottom:10px;}
+  .op-read{font-size:12px;color:var(--text-dim);line-height:1.5;}
+
+  .op-manual-row{display:flex;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+  .op-manual-row label{font-size:10.5px;color:var(--text-faint);font-family:'IBM Plex Mono',monospace;}
+  .op-manual-row input{
+    width:60px;background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;padding:4px 6px;border-radius:3px;text-align:center;
+  }
+  .op-manual-row .src-tag{font-size:9.5px;color:var(--text-faint);margin-left:auto;}
+
+  .checklist{list-style:none;margin:12px 0 0;padding:0;}
+  .checklist li{
+    display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:12.5px;
+  }
+  .checklist li:first-child{border-top:none;}
+  .chk-icon{
+    width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;
+  }
+  .chk-icon.ok{background:rgba(91,154,160,.15);color:var(--teal);border:1px solid var(--teal);}
+  .chk-icon.pending{background:rgba(139,143,152,.1);color:var(--text-faint);border:1px solid var(--border-light);}
+  .checklist-count{
+    font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:var(--gold);margin-bottom:2px;
+  }
+
+  .op-banner{
+    border-radius:8px;padding:16px 20px;margin-bottom:36px;font-size:13px;line-height:1.6;
+    border:1px solid var(--border-light);background:var(--bg-elevated);color:var(--text-dim);
+  }
+  .op-banner.aligned{
+    border-color:var(--teal);background:rgba(91,154,160,.08);color:var(--text);
+  }
+  .op-banner b{color:var(--gold);}
+  .op-banner.aligned b{color:var(--teal);}
+
+  /* Composite score module */
+  .score-intro{font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:18px;max-width:820px;}
+  .weights-bar{
+    display:flex;gap:20px;flex-wrap:wrap;align-items:center;
+    background:var(--bg-elevated);border:1px solid var(--border);border-radius:6px;
+    padding:14px 18px;margin-bottom:20px;
+  }
+  .weight-item{display:flex;align-items:center;gap:8px;}
+  .weight-item label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-dim);}
+  .weight-item input{
+    width:56px;background:var(--bg-card);border:1px solid var(--border-light);color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 6px;border-radius:3px;text-align:center;
+  }
+  .weight-sum{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-faint);margin-left:auto;}
+  .weight-sum.bad{color:var(--red);}
+
+  .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:36px;}
+  .score-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:18px 18px 16px;}
+  .score-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
+  .score-symbol{font-family:'Fraunces',serif;font-weight:600;font-size:18px;}
+  .score-total{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:600;}
+  .gauge-track{height:6px;border-radius:3px;background:var(--border);overflow:hidden;margin-bottom:14px;}
+  .gauge-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+  .conviction{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;
+    padding:4px 10px;border-radius:20px;display:inline-block;margin-bottom:14px;border:1px solid;
+  }
+  .conviction.low{color:var(--text-dim);border-color:var(--border-light);}
+  .conviction.mid{color:var(--gold);border-color:var(--gold-dim);background:rgba(201,162,39,.08);}
+  .conviction.high{color:var(--teal);border-color:var(--teal);background:rgba(91,154,160,.1);}
+
+  .card-weights{display:flex;gap:6px;margin-bottom:12px;}
+  .card-weights .cw-item{flex:1;text-align:center;}
+  .card-weights label{display:block;font-family:'IBM Plex Mono',monospace;font-size:8.5px;color:var(--text-faint);letter-spacing:.04em;margin-bottom:2px;}
+  .card-weights input{
+    width:100%;background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 2px;border-radius:3px;text-align:center;
+  }
+  .card-weights-sum{font-size:9px;color:var(--text-faint);text-align:right;margin:-6px 0 12px;font-family:'IBM Plex Mono',monospace;}
+  .card-weights-sum.bad{color:var(--red);}
+
+  .breakdown-row{
+    display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:center;
+    font-size:11.5px;margin-bottom:8px;
+  }
+  .breakdown-row .b-label{color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+  .breakdown-row .b-val{color:var(--text);font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .breakdown-row .b-edit{width:100%;}
+  .breakdown-row input{
+    background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:4px 6px;border-radius:3px;width:100%;text-align:center;
+  }
+  .score-rationale{
+    font-size:11px;color:var(--text-faint);border-top:1px dashed var(--border);
+    padding-top:10px;margin-top:6px;line-height:1.5;
+  }
+
+  /* Two column: timeline + alerts */
+  .cols{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:860px){.cols{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:20px 22px;
+  }
+  .panel h2{
+    font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 0 4px;
+  }
+  .panel .sub{font-size:12px;color:var(--text-dim);margin-bottom:18px;}
+
+  .timeline-item{
+    display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--border);
+  }
+  .timeline-item:first-child{border-top:none;padding-top:0;}
+  .stamp{
+    flex-shrink:0;width:52px;height:52px;border-radius:50%;
+    border:2px solid; display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:600;
+    letter-spacing:.03em;text-align:center;transform:rotate(-6deg);line-height:1.15;
+  }
+  .stamp.confirmed{border-color:var(--green);color:var(--green);}
+  .stamp.pending{border-color:var(--gold);color:var(--gold);}
+  .stamp.watch{border-color:var(--teal);color:var(--teal);}
+  .tl-body h3{font-size:14px;margin:0 0 4px;font-weight:600;}
+  .tl-body p{font-size:12.5px;color:var(--text-dim);margin:0 0 6px;line-height:1.5;}
+  .tl-body .assets{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--text-faint);
+    letter-spacing:.03em;
+  }
+
+  .refresh-note{
+    font-size:11.5px;color:var(--text-faint);margin-top:16px;padding-top:14px;
+    border-top:1px dashed var(--border);line-height:1.5;
+  }
+
+  /* Alerts panel */
+  .alert-config{margin-bottom:18px;}
+  .alert-row{
+    display:grid;grid-template-columns:60px 1fr 70px 70px;gap:8px;align-items:center;
+    margin-bottom:10px;font-size:12px;
+  }
+  .alert-row label{color:var(--text-dim);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+  .alert-row input{
+    background:var(--bg-elevated);border:1px solid var(--border-light);color:var(--text);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;padding:6px 8px;border-radius:3px;width:100%;
+  }
+  .save-btn{
+    background:var(--gold-dim);color:#14171C;border:none;font-weight:600;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;padding:8px 14px;
+    border-radius:3px;cursor:pointer;letter-spacing:.03em;margin-top:4px;
+  }
+  .save-btn:hover{background:var(--gold);}
+
+  .log{max-height:220px;overflow-y:auto;margin-top:4px;}
+  .log-item{
+    font-size:12px;padding:9px 0;border-top:1px solid var(--border);
+    display:flex;gap:10px;align-items:baseline;
+  }
+  .log-item:first-child{border-top:none;}
+  .log-item .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:9.5px;padding:2px 7px;border-radius:10px;
+    flex-shrink:0;border:1px solid var(--gold-dim);color:var(--gold);
+  }
+  .log-empty{font-size:12px;color:var(--text-faint);font-style:italic;}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="masthead-title">
+      <span class="eyebrow">Boletín privado · Seguimiento de posiciones</span>
+      <h1>Registro Cripto</h1>
+      <span class="byline">Elaborado por <b>Manuel Hormeño Blanco</b></span>
+    </div>
+    <div class="masthead-meta">
+      <div id="lastUpdated">Cargando datos…</div>
+      <div id="storageBadge" class="storage-badge">—</div>
+      <button id="refreshBtn" onclick="refreshAll()">↻ Actualizar ahora</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>Herramienta informativa, no consejo de inversión.</b> Los estados técnicos (RSI, distancia a máximos) son cálculos objetivos sobre datos de mercado — la interpretación y la decisión de entrada/salida son tuyas. Los umbrales de alerta los defines tú abajo. El bloque regulatorio es una fotografía manual: pide una actualización en el chat cuando quieras refrescarlo.
+  </div>
+
+  <div class="section-label">Panel operativo — las dos señales que vigilas</div>
+  <div class="op-grid">
+    <div class="op-card" id="opDominance">
+      <div class="op-head">
+        <span class="op-title">Dominancia BTC</span>
+        <span class="op-tag">Señal de rotación</span>
+      </div>
+      <div class="op-main">
+        <span class="op-value" id="opDomValue">—</span>
+        <span class="op-trend" id="opDomTrend">—</span>
+      </div>
+      <svg id="opDomSpark" class="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+      <div class="op-read" id="opDomRead">Cargando histórico…</div>
+    </div>
+
+    <div class="op-card" id="opRegulatory">
+      <div class="op-head">
+        <span class="op-title">Confluencia normativa</span>
+        <span class="op-tag">XRP · HBAR · XLM</span>
+      </div>
+      <div class="op-main">
+        <span class="op-value" id="opRegValue">—</span>
+        <span class="op-trend" id="opRegTrend">—</span>
+      </div>
+      <svg id="opRegSpark" class="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+      <div class="op-read" id="opRegRead">Media de la puntuación regulatoria manual de los 3 activos.</div>
+    </div>
+    <div class="op-card" id="opAltSeason">
+      <div class="op-head">
+        <span class="op-title">Altcoin Season Index</span>
+        <span class="op-tag">CMC · 0-100</span>
+      </div>
+      <div class="op-main">
+        <span class="op-value" id="opAltValue">—</span>
+        <span class="op-trend" id="opAltTrend">—</span>
+      </div>
+      <svg id="opAltSpark" class="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+      <div class="op-read" id="opAltRead">Cargando…</div>
+      <div class="op-manual-row">
+        <label>MANUAL</label>
+        <input type="number" id="altManualInput" min="0" max="100" placeholder="0-100">
+        <button class="save-btn" style="padding:5px 10px;font-size:10.5px;" onclick="saveManualAltSeason()">Usar</button>
+        <span class="src-tag" id="altSourceTag"></span>
+      </div>
+    </div>
+
+    <div class="op-card" id="opFlow">
+      <div class="op-head">
+        <span class="op-title">Confluencia de flujo ETF</span>
+        <span class="op-tag">XRP · HBAR · XLM</span>
+      </div>
+      <div class="op-main">
+        <span class="op-value" id="opFlowValue">—</span>
+        <span class="op-trend" id="opFlowTrend">—</span>
+      </div>
+      <svg id="opFlowSpark" class="sparkline" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+      <div class="op-read" id="opFlowRead">Media del score de flujo ETF manual de los 3 activos (editable en las tarjetas de abajo).</div>
+    </div>
+  </div>
+
+  <div class="op-banner" id="opBanner"><!-- inyectado por JS --></div>
+
+  <div class="section-label">Posiciones monitorizadas</div>
+  <div class="kpi-grid" id="kpiGrid">
+    <!-- inyectado por JS -->
+  </div>
+
+  <div class="section-label">Puntuación compuesta de confluencia</div>
+  <div class="score-intro">
+    Combina tres dimensiones en una única lectura por activo: <b>técnica</b> (RSI + distancia a máximo, en vivo), <b>regulatoria</b> (proximidad y solidez del catalizador — CLARITY Act, DTCC) y <b>flujo institucional</b> (ETFs). BTC no comparte perfil de ponderación con las otras 3: su driver no es el catalizador regulatorio de XRP/HBAR/XLM, sino su papel de <b>líder de rotación</b> — cuando su dominancia cae, suele preceder movimiento en altcoins. Un retraso legislativo debe leerse como <b>extensión de la fase de acumulación</b>, no como ruptura de tesis — ajusta tu lectura del score en consecuencia. Los pesos son editables por activo, por ti, en cada tarjeta.
+  </div>
+
+  <div class="score-grid" id="scoreGrid"><!-- inyectado por JS --></div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>Calendario de catalizadores regulatorios</h2>
+      <div class="sub">Fotografía manual — última revisión: 26 jul 2026</div>
+
+      <div class="timeline-item">
+        <div class="stamp pending">VOTO<br>SENADO<br>JUL–AGO</div>
+        <div class="tl-body">
+          <h3>CLARITY Act — Digital Asset Market Structure</h3>
+          <p>Distingue "digital commodities" (CFTC) de "investment contracts" (SEC). El senador Tim Scott coincidió con el líder Thune en llevarlo a voto en julio. Sin fecha en firme todavía — riesgo real de retraso.</p>
+          <div class="assets">AFECTA · XRP · XLM · HBAR</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="stamp watch">PILOTO<br>PRODUCCIÓN<br>LIMITADA</div>
+        <div class="tl-body">
+          <h3>DTCC — Tokenización de activos EE.UU.</h3>
+          <p>Operaciones de producción limitada previstas en julio (acciones top-1000, ETFs, Treasuries tokenizados). Rollout amplio estimado en octubre; componente Stellar aplazado a primer semestre del año siguiente.</p>
+          <div class="assets">AFECTA · XLM · XRP</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="stamp confirmed">ETF<br>SPOT<br>ACTIVO</div>
+        <div class="tl-body">
+          <h3>Flujos ETF spot XRP</h3>
+          <p>7 ETFs spot cotizando en EE.UU., ~1.000M$ AUM combinado, +977M tokens bloqueados en custodia. Flujo sostenido desde lanzamiento — señal de demanda institucional real, no solo especulativa.</p>
+          <div class="assets">AFECTA · XRP</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="stamp watch">ENTRADA<br>MODESTA<br>21 JUL</div>
+        <div class="tl-body">
+          <h3>ETF spot HBAR — reactivación</h3>
+          <p>Tras 9 sesiones sin actividad, entrada neta de ~540.000$ el 21 de julio. Positivo pero de magnitud pequeña — no confirma demanda institucional amplia todavía.</p>
+          <div class="assets">AFECTA · HBAR</div>
+        </div>
+      </div>
+
+      <div class="refresh-note">
+        Para refrescar este bloque con noticias reales, pídeme en el chat: <i>"actualiza el calendario regulatorio del tracker"</i>. No puedo rastrear prensa de forma autónoma dentro de este archivo.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Alertas de umbral</h2>
+      <div class="sub">Defines tú los niveles — el sistema solo detecta y registra cuándo se cruzan</div>
+
+      <div class="alert-config" id="alertConfig">
+        <!-- inyectado por JS -->
+      </div>
+      <button class="save-btn" onclick="saveThresholds()">Guardar umbrales</button>
+
+      <div class="section-label" style="margin-top:24px;">Registro de eventos</div>
+      <div class="log" id="alertLog"></div>
+    </div>
+  </div>
+
+  <div class="footer-seal">
+    <div class="fs-left">
+      REGISTRO CRIPTO · Documento de trabajo privado · Uso informativo, no consejo de inversión
+    </div>
+    <div class="fs-right">— Manuel Hormeño Blanco</div>
+  </div>
+
+</div>
+
+<script>
+// ---- Storage wrapper: usa window.storage (Claude) si existe; si no,
+// hace fallback automático a localStorage del navegador (uso standalone,
+// fuera de Claude — persiste en este navegador/dispositivo concreto). ----
+const hasClaudeStorage = (typeof window !== 'undefined') && window.storage && typeof window.storage.get === 'function';
+const LOCAL_PREFIX = 'registro-cripto::';
+
+const storage = {
+  async get(key, shared=false){
+    if(hasClaudeStorage){
+      try{ return await window.storage.get(key, shared); }
+      catch(e){ return null; }
+    }
+    try{
+      const raw = localStorage.getItem(LOCAL_PREFIX+key);
+      return raw != null ? { key, value: raw, shared } : null;
+    }catch(e){ return null; }
+  },
+  async set(key, value, shared=false){
+    if(hasClaudeStorage){
+      try{ return await window.storage.set(key, value, shared); }
+      catch(e){ return null; }
+    }
+    try{
+      localStorage.setItem(LOCAL_PREFIX+key, value);
+      return { key, value, shared };
+    }catch(e){ return null; }
+  }
+};
+
+const ASSETS = [
+  { id:'bitcoin', symbol:'BTC', name:'Bitcoin' },
+  { id:'ripple', symbol:'XRP', name:'Ripple' },
+  { id:'hedera-hashgraph', symbol:'HBAR', name:'Hedera' },
+  { id:'stellar', symbol:'XLM', name:'Stellar' },
+];
+
+let marketData = {};
+let historyCache = {};
+
+function fmtPrice(p){
+  if(p >= 100) return p.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(p >= 1) return p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+  return p.toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:6});
+}
+
+function computeRSI(closes, period=14){
+  if(closes.length < period+1) return null;
+  let gains=0, losses=0;
+  for(let i=closes.length-period; i<closes.length; i++){
+    const diff = closes[i]-closes[i-1];
+    if(diff>=0) gains+=diff; else losses-=diff;
+  }
+  const avgGain=gains/period, avgLoss=losses/period;
+  if(avgLoss===0) return 100;
+  const rs = avgGain/avgLoss;
+  return 100 - (100/(1+rs));
+}
+
+function stateFromIndicators(rsi, athChangePct){
+  // athChangePct is negative (e.g. -47 means 47% below ATH)
+  if(rsi!=null && rsi < 32) return {label:'RSI bajo · posible zona de sobreventa técnica', cls:'oversold'};
+  if(rsi!=null && rsi > 70) return {label:'RSI alto · posible sobrecompra técnica', cls:'overbought'};
+  if(athChangePct!=null && athChangePct < -40) return {label:'Descuento profundo vs. máximo histórico', cls:'watch'};
+  return {label:'Rango técnico neutral', cls:'neutral'};
+}
+
+async function fetchMarketSnapshot(){
+  const ids = ASSETS.map(a=>a.id).join(',');
+  const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&price_change_percentage=24h`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('market fetch failed');
+  const data = await res.json();
+  const byId = {};
+  data.forEach(d=>byId[d.id]=d);
+  return byId;
+}
+
+async function fetchHistory(id){
+  const url = `https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=usd&days=30&interval=daily`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('history fetch failed');
+  const data = await res.json();
+  return data.prices.map(p=>p[1]);
+}
+
+function renderKPIs(){
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = '';
+  ASSETS.forEach(asset=>{
+    const d = marketData[asset.id];
+    if(!d){
+      grid.innerHTML += `<div class="kpi-card"><div class="kpi-symbol">${asset.symbol}</div><div class="kpi-name">sin datos</div></div>`;
+      return;
+    }
+    const change = d.price_change_percentage_24h ?? 0;
+    const changeCls = change >= 0 ? 'up' : 'down';
+    const rsi = historyCache[asset.id]?.rsi;
+    const athPct = d.ath_change_percentage;
+    const state = stateFromIndicators(rsi, athPct);
+
+    grid.innerHTML += `
+      <div class="kpi-card">
+        <div class="seal">CTRL<br>${asset.symbol}</div>
+        <div class="kpi-top">
+          <div><span class="kpi-symbol">${asset.symbol}</span><span class="kpi-name">${asset.name}</span></div>
+        </div>
+        <div class="kpi-price">$${fmtPrice(d.current_price)}</div>
+        <div class="kpi-change ${changeCls}">${change>=0?'▲':'▼'} ${Math.abs(change).toFixed(2)}% 24h</div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-row"><span>RSI (14d)</span><span>${rsi!=null?rsi.toFixed(1):'—'}</span></div>
+        <div class="kpi-row"><span>Vs. máx. histórico</span><span>${athPct!=null?athPct.toFixed(1)+'%':'—'}</span></div>
+        <div class="kpi-row"><span>Máx./Mín. 24h</span><span>$${fmtPrice(d.high_24h)} / $${fmtPrice(d.low_24h)}</span></div>
+        <div class="state-badge ${state.cls}"><span class="dot"></span>${state.label}</div>
+      </div>`;
+  });
+  document.getElementById('lastUpdated').textContent = 'Actualizado ' + new Date().toLocaleString('es-ES');
+}
+
+async function refreshAll(){
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true; btn.textContent = 'Actualizando…';
+  try{
+    marketData = await fetchMarketSnapshot();
+    for(const asset of ASSETS){
+      try{
+        const closes = await fetchHistory(asset.id);
+        historyCache[asset.id] = { rsi: computeRSI(closes) };
+      }catch(e){ historyCache[asset.id] = { rsi:null }; }
+    }
+    renderKPIs();
+    renderScoreCards();
+    fetchBtcDominance();
+    updateRegulatoryConfluence();
+    fetchAltcoinSeasonIndex();
+    updateFlowConfluence();
+    checkThresholds();
+  }catch(e){
+    document.getElementById('lastUpdated').textContent = 'Error al actualizar — reintenta en unos segundos';
+  }
+  btn.disabled = false; btn.textContent = '↻ Actualizar ahora';
+}
+
+// ---- Composite score module ----
+// Estimaciones manuales (0-100). Edítalas tú: no hay feed en vivo fiable de
+// "probabilidad de aprobación legislativa" ni de flujo ETF granular sin plan de pago.
+const DEFAULT_MANUAL_SCORES = {
+  bitcoin:            { reg:20, flow:55, note:'BTC no depende del CLARITY Act ni del piloto DTCC — su rol aquí es de líder de rotación, no de beneficiario directo del catalizador. Vigila su dominancia: si cae mientras el precio sube, suele preceder movimiento en altcoins.' },
+  ripple:             { reg:75, flow:80, note:'Precedente legal ya ganado + mención directa en CLARITY Act + 7 ETFs spot con flujo sostenido desde lanzamiento. Un retraso del voto en el Senado extiende la fase de acumulación — no invalida la tesis.' },
+  'hedera-hashgraph': { reg:55, flow:35, note:'Mencionado en CLARITY Act pero sin infraestructura ETF madura — entrada de 21 jul modesta tras 9 sesiones planas. Retraso legislativo = más tiempo en fase de acumulación, no ruptura.' },
+  stellar:            { reg:60, flow:40, note:'Ligado al piloto DTCC (uso real, no solo narrativa) pero componente Stellar del rollout aplazado a próximo año. El calendario ya asume demora — un retraso adicional no cambia la tesis de fondo.' },
+};
+
+// Perfiles de ponderación por activo: BTC no comparte perfil con las altcoins.
+const DEFAULT_WEIGHTS = {
+  bitcoin:            { tech:0.55, reg:0.15, flow:0.30 },
+  ripple:             { tech:0.20, reg:0.50, flow:0.30 },
+  'hedera-hashgraph': { tech:0.20, reg:0.50, flow:0.30 },
+  stellar:            { tech:0.20, reg:0.50, flow:0.30 },
+};
+
+let manualScores = JSON.parse(JSON.stringify(DEFAULT_MANUAL_SCORES));
+let weightProfiles = JSON.parse(JSON.stringify(DEFAULT_WEIGHTS));
+
+async function loadWeights(){
+  try{
+    const r = await storage.get('weight-profiles', false);
+    if(r && r.value) weightProfiles = JSON.parse(r.value);
+  }catch(e){}
+}
+
+async function loadManualScores(){
+  try{
+    const r = await storage.get('manual-scores', false);
+    if(r && r.value) manualScores = JSON.parse(r.value);
+  }catch(e){}
+}
+
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+
+function technicalScore(rsi, athPct){
+  const rsiComponent = rsi!=null ? clamp((70-rsi)/50*100, 0, 100) : 50;
+  const drawdown = athPct!=null ? Math.abs(Math.min(athPct,0)) : 0;
+  const drawdownComponent = clamp(drawdown/60*100, 0, 100);
+  return rsiComponent*0.6 + drawdownComponent*0.4;
+}
+
+function convictionLabel(total){
+  if(total >= 65) return { label:'Confluencia alta', cls:'high' };
+  if(total >= 40) return { label:'Confluencia media', cls:'mid' };
+  return { label:'Confluencia baja', cls:'low' };
+}
+
+async function pushHistory(key, value){
+  let hist = [];
+  try{
+    const r = await storage.get(key, false);
+    if(r && r.value) hist = JSON.parse(r.value);
+  }catch(e){}
+  const prev = hist.length ? hist[hist.length-1].value : null;
+  hist.push({ ts: Date.now(), value });
+  if(hist.length > 60) hist = hist.slice(hist.length-60);
+  try{ await storage.set(key, JSON.stringify(hist), false); }catch(e){}
+  return { hist, prev };
+}
+
+function renderSparkline(svgId, hist, color){
+  const svg = document.getElementById(svgId);
+  if(!hist || hist.length < 2){ svg.innerHTML = ''; return; }
+  const values = hist.map(h=>h.value);
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max-min) || 1;
+  const w=300, h=60, pad=4;
+  const pts = values.map((v,i)=>{
+    const x = pad + (i/(values.length-1))*(w-2*pad);
+    const y = h-pad - ((v-min)/range)*(h-2*pad);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function trendBadge(current, prev){
+  if(prev==null) return { text:'primera lectura', cls:'flat' };
+  const delta = current-prev;
+  if(Math.abs(delta) < 0.01) return { text:'estable', cls:'flat' };
+  return delta>0 ? { text:`▲ ${delta.toFixed(2)}`, cls:'up' } : { text:`▼ ${Math.abs(delta).toFixed(2)}`, cls:'down' };
+}
+
+async function fetchBtcDominance(){
+  let dom = null;
+  let source = 'global';
+  try{
+    const res = await fetch('https://api.coingecko.com/api/v3/global');
+    if(!res.ok) throw new Error('global endpoint status '+res.status);
+    const data = await res.json();
+    dom = data?.data?.market_cap_percentage?.btc ?? null;
+    if(dom == null) throw new Error('shape inesperado en respuesta global');
+  }catch(e){
+    console.warn('Fallo /global CoinGecko, uso proxy local:', e);
+    source = 'proxy';
+    try{
+      const caps = ASSETS.map(a => marketData[a.id]?.market_cap || 0);
+      const total = caps.reduce((a,b)=>a+b,0);
+      const btcCap = marketData.bitcoin?.market_cap || 0;
+      if(total > 0) dom = (btcCap/total)*100;
+    }catch(e2){ dom = null; }
+  }
+
+  const valEl = document.getElementById('opDomValue');
+  const trendEl = document.getElementById('opDomTrend');
+  const readEl = document.getElementById('opDomRead');
+
+  if(dom == null){
+    if(valEl) valEl.textContent = 'Sin datos';
+    if(readEl) readEl.textContent = 'No se pudo obtener dominancia BTC ni calcular un proxy ahora mismo. Reintenta con "Actualizar ahora".';
+    window._domDirection = null;
+    updateOpBanner();
+    return;
+  }
+
+  const { hist, prev } = await pushHistory('btc-dominance-history', dom);
+  if(valEl) valEl.textContent = dom.toFixed(1)+'%' + (source==='proxy' ? ' *' : '');
+  const t = trendBadge(dom, prev);
+  if(trendEl){ trendEl.textContent = t.text; trendEl.className = 'op-trend '+t.cls; }
+  renderSparkline('opDomSpark', hist, 'var(--gold)');
+
+  let read = 'Primera lectura registrada — vuelve a abrir el tracker para empezar a ver tendencia real.';
+  if(prev!=null){
+    if(dom < prev) read = 'Dominancia cayendo — lectura compatible con rotación de capital hacia altcoins.';
+    else if(dom > prev) read = 'Dominancia subiendo — capital concentrándose en BTC; rotación hacia alts aún no confirmada.';
+    else read = 'Dominancia estable — sin señal de rotación todavía.';
+  }
+  if(source==='proxy') read += ' * Proxy calculado sobre los 4 activos rastreados (endpoint global no disponible) — no es la dominancia global real de mercado.';
+  if(readEl) readEl.textContent = read;
+
+  window._domDirection = t.cls;
+  updateOpBanner();
+}
+
+async function updateRegulatoryConfluence(){
+  const ids = ['ripple','hedera-hashgraph','stellar'];
+  const regs = ids.map(id => (manualScores[id] && manualScores[id].reg) ?? 50);
+  const avg = regs.reduce((a,b)=>a+b,0)/regs.length;
+  const { hist, prev } = await pushHistory('reg-confluence-history', avg);
+
+  document.getElementById('opRegValue').textContent = avg.toFixed(0);
+  const t = trendBadge(avg, prev);
+  const trendEl = document.getElementById('opRegTrend');
+  trendEl.textContent = t.text; trendEl.className = 'op-trend '+t.cls;
+  renderSparkline('opRegSpark', hist, 'var(--teal)');
+
+  document.getElementById('opRegRead').textContent =
+    avg >= 65 ? 'Confluencia alta — catalizador con solidez conjunta en los tres activos.' :
+    avg >= 45 ? 'Confluencia media — catalizador en desarrollo, sin confirmar del todo.' :
+    'Confluencia baja — catalizador todavía débil o en fase temprana.';
+
+  window._lastRegAvg = avg;
+  window._regDirection = t.cls;
+  updateOpBanner();
+}
+
+function updateOpBanner(){
+  const banner = document.getElementById('opBanner');
+  const domDir = window._domDirection;
+  const regAvg = window._lastRegAvg;
+  const altVal = window._altSeasonValue;
+  const flowAvg = window._lastFlowAvg;
+
+  if(regAvg == null || flowAvg == null){
+    banner.className = 'op-banner';
+    banner.textContent = 'Recopilando lecturas para poder cruzar las señales…';
+    return;
+  }
+
+  const signals = [
+    { ok: domDir === 'down', label: 'Dominancia BTC en tendencia bajista (varias lecturas seguidas, no solo hoy)' },
+    { ok: altVal != null && altVal >= 55, label: 'Altcoin Season Index ≥ 55 (rotación ya en marcha, no solo esperada)' },
+    { ok: regAvg >= 65, label: 'Confluencia normativa alta — catalizador confirmado, no solo en tramitación' },
+    { ok: flowAvg >= 60, label: 'Flujo ETF sostenido en XRP/HBAR/XLM — racha, no entrada puntual' },
+  ];
+  const count = signals.filter(s=>s.ok).length;
+
+  const items = signals.map(s => `<li><span class="chk-icon ${s.ok?'ok':'pending'}">${s.ok?'✓':'·'}</span><span>${s.label}</span></li>`).join('');
+
+  banner.className = 'op-banner' + (count>=3 ? ' aligned' : '');
+  banner.innerHTML = `
+    <div class="checklist-count">${count}/4 señales confirmadas</div>
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:2px;">
+      ${count>=3 ? '<b>Confluencia fuerte.</b> La mayoría de condiciones para una rotación ya son reales, no solo expectativa. Sigue siendo lectura de confluencia, no una orden de entrada.' :
+        count===2 ? 'Confluencia parcial — fase de acumulación con algo de confirmación real. Aún faltan condiciones por cumplirse.' :
+        'Confluencia baja — sigues en fase de observación/acumulación. La mayoría de condiciones son todavía expectativa, no hechos consumados.'}
+    </div>
+    <ul class="checklist">${items}</ul>
+  `;
+}
+
+function renderScoreCards(){
+  const grid = document.getElementById('scoreGrid');
+  grid.innerHTML = ASSETS.map(asset=>{
+    const d = marketData[asset.id];
+    const rsi = historyCache[asset.id]?.rsi;
+    const athPct = d?.ath_change_percentage;
+    const tech = d ? technicalScore(rsi, athPct) : 50;
+    const m = manualScores[asset.id] || {reg:50,flow:50,note:''};
+    const w = weightProfiles[asset.id] || {tech:0.33,reg:0.34,flow:0.33};
+    const total = tech*w.tech + m.reg*w.reg + m.flow*w.flow;
+    const conv = convictionLabel(total);
+    const gaugeColor = conv.cls==='high' ? 'var(--teal)' : conv.cls==='mid' ? 'var(--gold)' : 'var(--text-faint)';
+    const wSum = Math.round((w.tech+w.reg+w.flow)*100);
+
+    return `<div class="score-card">
+      <div class="score-head">
+        <span class="score-symbol">${asset.symbol}</span>
+        <span class="score-total">${total.toFixed(0)}<span style="font-size:13px;color:var(--text-faint);">/100</span></span>
+      </div>
+      <div class="gauge-track"><div class="gauge-fill" style="width:${total}%;background:${gaugeColor};"></div></div>
+      <div class="conviction ${conv.cls}">${conv.label}</div>
+
+      <div class="card-weights">
+        <div class="cw-item"><label>TÉC %</label><input type="number" min="0" max="100" value="${Math.round(w.tech*100)}" data-asset="${asset.id}" data-w="tech" onchange="onWeightEdit(this)"></div>
+        <div class="cw-item"><label>REG %</label><input type="number" min="0" max="100" value="${Math.round(w.reg*100)}" data-asset="${asset.id}" data-w="reg" onchange="onWeightEdit(this)"></div>
+        <div class="cw-item"><label>FLUJO %</label><input type="number" min="0" max="100" value="${Math.round(w.flow*100)}" data-asset="${asset.id}" data-w="flow" onchange="onWeightEdit(this)"></div>
+      </div>
+      <div class="card-weights-sum ${Math.abs(wSum-100)>1?'bad':''}">suma pesos: ${wSum}%</div>
+
+      <div class="breakdown-row">
+        <span class="b-label">Técnico (RSI+ATH, en vivo)</span><span></span><span class="b-val">${tech.toFixed(0)}</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="b-label">Regulatorio (manual)</span><span></span>
+        <input class="b-edit" type="number" min="0" max="100" value="${m.reg}" data-asset="${asset.id}" data-field="reg" onchange="onManualEdit(this)">
+      </div>
+      <div class="breakdown-row">
+        <span class="b-label">Flujo ETF (manual)</span><span></span>
+        <input class="b-edit" type="number" min="0" max="100" value="${m.flow}" data-asset="${asset.id}" data-field="flow" onchange="onManualEdit(this)">
+      </div>
+      <div class="score-rationale">${m.note}</div>
+    </div>`;
+  }).join('');
+}
+
+async function onManualEdit(input){
+  const asset = input.dataset.asset, field = input.dataset.field;
+  manualScores[asset][field] = parseFloat(input.value);
+  try{ await storage.set('manual-scores', JSON.stringify(manualScores), false); }catch(e){}
+  renderScoreCards();
+  if(field === 'reg') updateRegulatoryConfluence();
+  if(field === 'flow') updateFlowConfluence();
+}
+
+async function onWeightEdit(input){
+  const asset = input.dataset.asset, field = input.dataset.w;
+  if(!weightProfiles[asset]) weightProfiles[asset] = {tech:0.33,reg:0.34,flow:0.33};
+  weightProfiles[asset][field] = (parseFloat(input.value)||0)/100;
+  try{ await storage.set('weight-profiles', JSON.stringify(weightProfiles), false); }catch(e){}
+  renderScoreCards();
+}
+
+async function fetchAltcoinSeasonIndex(forceLive){
+  let val = null, source = 'live';
+
+  let pref = 'live';
+  try{
+    const r = await storage.get('altseason-source-pref', false);
+    if(r && r.value) pref = r.value;
+  }catch(e){}
+
+  if(pref === 'manual' && !forceLive){
+    source = 'manual';
+    try{
+      const r = await storage.get('altseason-manual', false);
+      if(r && r.value != null) val = parseFloat(r.value);
+    }catch(e){ val = null; }
+  } else {
+    try{
+      const res = await fetch('https://pro-api.coinmarketcap.com/public-api/v1/altcoin-season-index/latest');
+      if(!res.ok) throw new Error('status '+res.status);
+      const data = await res.json();
+      val = data?.data?.value ?? data?.data?.altcoinSeasonIndex ?? null;
+      if(val == null) throw new Error('shape inesperado');
+    }catch(e){
+      console.warn('Fallo endpoint Altcoin Season Index, uso valor manual si existe:', e);
+      source = 'manual';
+      try{
+        const r = await storage.get('altseason-manual', false);
+        if(r && r.value != null) val = parseFloat(r.value);
+      }catch(e2){ val = null; }
+    }
+  }
+
+  const valEl = document.getElementById('opAltValue');
+  const readEl = document.getElementById('opAltRead');
+  const srcTag = document.getElementById('altSourceTag');
+  const manualInput = document.getElementById('altManualInput');
+
+  if(val == null){
+    if(valEl) valEl.textContent = 'Sin dato';
+    if(readEl) readEl.textContent = 'Sin acceso al endpoint y sin valor manual guardado. Consúltalo en coinmarketcap.com/charts/altcoin-season-index/ e introdúcelo abajo (solo el número, sin "/100").';
+    if(srcTag) srcTag.textContent = '';
+    window._altSeasonValue = null;
+    updateOpBanner();
+    return;
+  }
+
+  const { hist, prev } = await pushHistory('altseason-history', val);
+  if(valEl) valEl.textContent = val.toFixed(0);
+  const t = trendBadge(val, prev);
+  const trendEl = document.getElementById('opAltTrend');
+  if(trendEl){ trendEl.textContent = t.text; trendEl.className = 'op-trend '+t.cls; }
+  renderSparkline('opAltSpark', hist, 'var(--gold)');
+
+  if(readEl) readEl.textContent =
+    val >= 60 ? 'Por encima de 60 — rotación hacia altcoins ya en marcha, más allá de casos aislados.' :
+    val >= 40 ? 'Zona mixta — sin altseason confirmada, sin dominancia BTC clara tampoco.' :
+    'Por debajo de 40 — régimen todavía dominado por BTC.';
+  if(srcTag) srcTag.innerHTML = source === 'manual'
+    ? '(manual — <a href="#" onclick="retryLiveAltSeason();return false;" style="color:var(--teal);">reintentar en vivo</a>)'
+    : '(en vivo)';
+  if(manualInput && source === 'manual' && document.activeElement !== manualInput) manualInput.value = val;
+
+  window._altSeasonValue = val;
+  updateOpBanner();
+}
+
+async function retryLiveAltSeason(){
+  try{ await storage.set('altseason-source-pref', 'live', false); }catch(e){}
+  await fetchAltcoinSeasonIndex(true);
+}
+
+async function saveManualAltSeason(){
+  const input = document.getElementById('altManualInput');
+  const raw = (input.value || '').toString().trim();
+  const match = raw.match(/-?\d+(\.\d+)?/);
+  const v = match ? parseFloat(match[0]) : NaN;
+  if(isNaN(v)){
+    input.value = '';
+    input.placeholder = 'solo el número, ej: 58';
+    return;
+  }
+  const clamped = Math.max(0, Math.min(100, v));
+  input.value = clamped;
+  try{
+    await storage.set('altseason-manual', String(clamped), false);
+    await storage.set('altseason-source-pref', 'manual', false);
+  }catch(e){}
+  await fetchAltcoinSeasonIndex();
+}
+
+async function updateFlowConfluence(){
+  const ids = ['ripple','hedera-hashgraph','stellar'];
+  const flows = ids.map(id => (manualScores[id] && manualScores[id].flow) ?? 50);
+  const avg = flows.reduce((a,b)=>a+b,0)/flows.length;
+  const { hist, prev } = await pushHistory('flow-confluence-history', avg);
+
+  document.getElementById('opFlowValue').textContent = avg.toFixed(0);
+  const t = trendBadge(avg, prev);
+  const trendEl = document.getElementById('opFlowTrend');
+  trendEl.textContent = t.text; trendEl.className = 'op-trend '+t.cls;
+  renderSparkline('opFlowSpark', hist, 'var(--teal)');
+
+  window._lastFlowAvg = avg;
+  updateOpBanner();
+}
+
+// ---- Alert thresholds & log (persistent, personal) ----
+const DEFAULT_THRESHOLDS = {
+  bitcoin:{low:55000, rsi_low:30},
+  ripple:{low:0.90, rsi_low:30},
+  'hedera-hashgraph':{low:0.055, rsi_low:30},
+  stellar:{low:0.14, rsi_low:30},
+};
+
+let thresholds = {...DEFAULT_THRESHOLDS};
+
+async function loadThresholds(){
+  try{
+    const r = await storage.get('thresholds', false);
+    if(r && r.value) thresholds = JSON.parse(r.value);
+  }catch(e){ /* no stored value yet */ }
+  renderThresholdInputs();
+}
+
+function renderThresholdInputs(){
+  const el = document.getElementById('alertConfig');
+  el.innerHTML = ASSETS.map(a=>{
+    const t = thresholds[a.id] || DEFAULT_THRESHOLDS[a.id];
+    return `<div class="alert-row">
+      <label>${a.symbol}</label>
+      <label>Precio por debajo de</label>
+      <input type="number" step="any" id="low-${a.id}" value="${t.low}">
+      <input type="number" step="any" id="rsi-${a.id}" value="${t.rsi_low}" title="RSI por debajo de">
+    </div>`;
+  }).join('') + `<div class="alert-row" style="grid-template-columns:60px 1fr 70px 70px;color:var(--text-faint);font-size:10.5px;">
+      <span></span><span>Umbral de precio (USD)</span><span>Precio</span><span>RSI</span>
+    </div>`;
+}
+
+async function saveThresholds(){
+  ASSETS.forEach(a=>{
+    thresholds[a.id] = {
+      low: parseFloat(document.getElementById(`low-${a.id}`).value),
+      rsi_low: parseFloat(document.getElementById(`rsi-${a.id}`).value),
+    };
+  });
+  try{
+    await storage.set('thresholds', JSON.stringify(thresholds), false);
+    addLogEntry('CONFIG', 'Umbrales de alerta actualizados manualmente.');
+  }catch(e){ addLogEntry('ERROR', 'No se pudo guardar la configuración.'); }
+}
+
+async function loadLog(){
+  try{
+    const r = await storage.get('alert-log', false);
+    return r && r.value ? JSON.parse(r.value) : [];
+  }catch(e){ return []; }
+}
+
+async function addLogEntry(tag, text){
+  const log = await loadLog();
+  log.unshift({ tag, text, ts: new Date().toISOString() });
+  const trimmed = log.slice(0, 40);
+  try{ await storage.set('alert-log', JSON.stringify(trimmed), false); }catch(e){}
+  renderLog(trimmed);
+}
+
+function renderLog(log){
+  const el = document.getElementById('alertLog');
+  if(!log || log.length===0){
+    el.innerHTML = '<div class="log-empty">Sin eventos todavía. Se registrarán aquí los cruces de umbral.</div>';
+    return;
+  }
+  el.innerHTML = log.map(l=>`
+    <div class="log-item">
+      <span class="tag">${l.tag}</span>
+      <span>${l.text}<br><span style="color:var(--text-faint);font-size:10.5px;">${new Date(l.ts).toLocaleString('es-ES')}</span></span>
+    </div>`).join('');
+}
+
+async function checkThresholds(){
+  const log = await loadLog();
+  const alreadyFiredKey = 'fired-state';
+  let fired = {};
+  try{
+    const r = await storage.get(alreadyFiredKey, false);
+    fired = r && r.value ? JSON.parse(r.value) : {};
+  }catch(e){}
+
+  for(const asset of ASSETS){
+    const d = marketData[asset.id];
+    const t = thresholds[asset.id];
+    const rsi = historyCache[asset.id]?.rsi;
+    if(!d || !t) continue;
+
+    const priceHit = d.current_price <= t.low;
+    const rsiHit = rsi!=null && rsi <= t.rsi_low;
+    const key = asset.id;
+    const wasFired = fired[key] || {};
+
+    if(priceHit && !wasFired.price){
+      await addLogEntry('PRECIO', `${asset.symbol} cruzó por debajo de $${t.low} (actual: $${fmtPrice(d.current_price)}).`);
+    }
+    if(rsiHit && !wasFired.rsi){
+      await addLogEntry('RSI', `${asset.symbol} RSI en ${rsi.toFixed(1)}, por debajo del umbral ${t.rsi_low}.`);
+    }
+    fired[key] = { price: priceHit, rsi: rsiHit };
+  }
+  try{ await storage.set(alreadyFiredKey, JSON.stringify(fired), false); }catch(e){}
+  renderLog(await loadLog());
+}
+
+// ---- init ----
+(async function init(){
+  const badge = document.getElementById('storageBadge');
+  if(badge){
+    if(hasClaudeStorage){
+      badge.className = 'storage-badge claude';
+      badge.innerHTML = '<span class="dot"></span>Guardado: Claude (persistente en cualquier chat)';
+    } else {
+      badge.className = 'storage-badge local';
+      badge.innerHTML = '<span class="dot"></span>Guardado: este navegador (localStorage)';
+    }
+  }
+  await loadThresholds();
+  await loadWeights();
+  await loadManualScores();
+  renderLog(await loadLog());
+  await refreshAll();
+  setInterval(refreshAll, 5*60*1000); // auto-refresh every 5 min while abierto
+})();
+</script>
+</body>
+</html>
